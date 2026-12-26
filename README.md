@@ -6,9 +6,9 @@
 - 清理会员推销（首页卡片、底部支付弹窗、「我的」VIP 卡、推广清单）
 - 视频讲解解锁与自动下载、书籍高清/缩放、去水印、PK 自动作答
 - 跳过强制更新、首次引导、网址安全检测、退出守卫等卡人提示
-- 支持免 root：LSPatch 内嵌单包 / 双包
+- 支持免 root：LSPatch 内嵌单包 / 双包；也支持 Zygisk（Magisk / KernelSU + ZygiskNext/ReZygisk）
 
-当前版本 **2.0.4 (76)**，主基线快对 **7.14.0 (1920)**。
+当前版本 **2.0.5 (77)**，主基线快对 **7.14.0 (1920)**。
 
 兼容：7.14.0 (1920)、7.13.2 (1910)、7.13.0 (1900)、7.12.0 (1890)、7.11.2 (1880)、7.11.0 (1870)、7.10.2 (1860)、7.10.0 (1850)、7.9.0 (1840)；内测线 6.24.13 (1925)、6.21.11 (1865)。
 
@@ -16,7 +16,17 @@
 
 见本仓库 [Releases](https://github.com/Xposed-Modules-Repo/io.github.xalor888.kdkit/releases)。
 
-每个 release 附带 `KdKit-<版本>.apk` 与同名 `.sha256` 校验文件。
+每个 release 附带：
+
+- `KdKit-<版本>.apk` 与 `.sha256`：libxposed 模块（LSPosed / Vector / LSPatch）
+- `KdKit-zygisk-<版本>.zip` 与 `.sha256`：Zygisk 自给自足模块（Magisk / KernelSU）
+
+## 2.0.5 更新
+
+- **Zygisk 全量可用并随包发布**：`KdKit-zygisk-<版本>.zip` 现在覆盖完整 54 个功能（此前实际只覆盖视频讲解门控）
+- 修复 Zygisk 注入链路：宿主类加载器就绪后启动 `HookCore.start()`；loader 补编 `inline_hook.cpp`；`libxposed.api` 随 APK 打包；dex 用单个 `InMemoryDexClassLoader` 加载；LSPlant 多钩子链；hidden API 豁免（`ExitGuard` 5 条钩子齐全）
+- 快对 7.14.0 / 1920 冷启动实测：`HookCore audit: ready 52/52 features, hooks 195 ok / 0 failed / 0 skipped`，开屏/广告位/会员推广拦截、配置推送与冷重启保持均正常
+- 2.0.4 的修复保留：单包设置写 `kdkit_host` 持久化、双包入口用 `KdConfigProvider` 探测、设置入口改 JS 桥（不再出现 `ERR_UNKNOWN_URL_SCHEME`）、非热开关迟到补装
 
 ## 2.0.4 更新
 
@@ -40,6 +50,15 @@
 - **单包**：用 LSPatch 本地模式把 KdKit 模块内嵌进快对原版 APK，只装这个改包即可。快对「我的 → 设置 → KdKit 模块设置」弹出内置原生设置页，开关写入宿主自己的配置，重启保持。
 - **双包**：在单包基础上再装一个独立 KdKit APK。点同一个入口会拉起完整设置应用，改完开关经 Intent 推送到宿主并持久化。
 - 含快对本体的改包不公开分发，请自行用快对原版 APK 与 KdKit 模块打包；本仓库只发布纯模块 APK。
+
+### root：Zygisk（Magisk / KernelSU）
+
+1. 确认设备有 Zygisk 环境：Magisk 开启内置 Zygisk（或改用 ZygiskNext）；
+   KernelSU 本体不带 Zygisk，需安装 ZygiskNext / ReZygisk（或 KernelSU Next 的内置 Zygisk）
+2. 刷入 `KdKit-zygisk-<版本>.zip` 并重启（模块 id：`kdkit_zygisk`）
+3. 打开快对即生效；需要改开关时可选装同版本 `KdKit-<版本>.apk`（独立设置应用会把配置推送到宿主）
+
+Zygisk 模块目前只提供 `arm64-v8a` loader（`zygisk/arm64-v8a.so`），内含 `kdkit.apk` 作模块本体。
 
 安装包名为 `io.github.xalor888.kdkit`；旧版本 `dev.xalor.kdkit` 不会覆盖升级，请先卸载旧包再安装，并在新包中重新设置模块开关。
 
